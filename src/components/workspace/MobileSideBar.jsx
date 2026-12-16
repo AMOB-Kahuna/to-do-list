@@ -7,7 +7,7 @@ const MobileSideBar = ({ userName, onSignOut, lists, activeListId, onSelectList,
 
   return (
     <>
-      <div className='absolute z-10 w-screen h-screen top-0 left-0 bg-light-on-surface-variant/40'></div>
+      <div className='absolute z-10 w-screen h-screen top-0 left-0 bg-light-on-surface-variant/40' onClick={setIsSidebarOpen}></div>
       <header className="absolute z-20 top-0 right-0 bottom-0 left-0 flex flex-col justify-between gap-gutter-lg bg-light-surface-container-low w-[70%] px-gutter-lg py-gutter-xl">
         <div className="inline-flex items-center justify-between gap-gutter-sm">
           <div className='flex gap-gutter-sm items-center'>
