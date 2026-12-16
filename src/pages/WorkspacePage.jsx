@@ -4,6 +4,8 @@ import { ListFormModal } from '../components/workspace/ListFormModal';
 import { ListsSidebar } from '../components/workspace/ListsSidebar';
 import { TaskSheet } from '../components/workspace/TaskSheet';
 import { WorkspaceHeader } from '../components/workspace/WorkspaceHeader';
+import DesktopWorkspace from '../components/workspace/DesktopWorkspace';
+import MobileWorkspace from '../components/workspace/MobileWorkspace';
 
 const INITIAL_LISTS = [
   {
@@ -109,18 +111,33 @@ export function WorkspacePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col px-gutter-lg py-gutter-xl sm:px-gutter-xl max-w-6xl mx-auto gap-gutter-lg">
-      <WorkspaceHeader userName="Maya Lin" />
-
-      <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] flex-1 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm">
-        <ListsSidebar
+    <div>
+      <div className='hidden md:block'>
+        <DesktopWorkspace
+          userName="Maya Lin"
           lists={lists}
           activeListId={activeList?.id ?? null}
           onSelectList={setActiveListId}
           onOpenCreateModal={() => setListModal({ isOpen: true, mode: 'create' })}
+          activeList={activeList}
+          toastMessage={toastMessage}
+          onDismissToast={() => setToastMessage(null)}
+          onAddTask={handleAddTask}
+          onToggleTask={handleToggleTask}
+          onEditTask={handleEditTask}
+          onDeleteTask={handleDeleteTask}
+          onOpenRenameModal={() => setListModal({ isOpen: true, mode: 'rename' })}
+          onOpenDeleteModal={() => setIsDeleteModalOpen(true)}
         />
+      </div>
 
-        <TaskSheet
+      <div className='md:hidden'>
+        <MobileWorkspace
+          userName="Maya Lin"
+          lists={lists}
+          activeListId={activeList?.id ?? null}
+          onSelectList={setActiveListId}
+          onOpenCreateModal={() => setListModal({ isOpen: true, mode: 'create' })}
           activeList={activeList}
           toastMessage={toastMessage}
           onDismissToast={() => setToastMessage(null)}

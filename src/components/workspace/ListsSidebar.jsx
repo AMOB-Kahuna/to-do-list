@@ -9,9 +9,9 @@ import { ListPlus, Plus } from 'lucide-react';
  * @param {(id: string) => void} props.onSelectList
  * @param {() => void} props.onOpenCreateModal
  */
-export function ListsSidebar({ lists, activeListId, onSelectList, onOpenCreateModal }) {
+export function ListsSidebar({ lists, activeListId, onSelectList, onOpenCreateModal, isSideBarOpen }) {
   return (
-    <aside className="bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+    <aside className={!isSideBarOpen ? "bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full" : "h-screen"}>
       <div className="flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between">
           <h2 className="font-label text-label-md text-light-on-surface-variant uppercase tracking-wider">

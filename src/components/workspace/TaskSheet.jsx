@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Inbox, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, EllipsisVertical, Inbox, Navigation, Option, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { TaskItem } from './TaskItem';
 
 /**
@@ -29,6 +29,7 @@ export function TaskSheet({
   onOpenDeleteModal,
 }) {
   const [newTaskText, setNewTaskText] = useState('');
+  const [isActiveListOptionOpen, setIsActiveListOptionOpen] = useState(false);
 
   const tasks = activeList ? activeList.tasks : [];
   const openCount = tasks.filter((task) => !task.done).length;
@@ -43,29 +44,36 @@ export function TaskSheet({
   }
 
   return (
-    <main className="p-gutter-xl sm:p-section flex flex-col gap-gutter-xl">
+    <main className="md:p-section flex flex-col gap-gutter-xl">
       {/* List Header */}
-      <div className="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+      <div className="flex items-center md:items-start md:flex-wrap justify-between gap-gutter-md border-b border-light-outline-variant py-gutter-xl px-gutter-xl md:px-0 bg-light-surface-container-low md:bg-white">
         <div>
           <div className="flex items-center gap-gutter-sm">
-            <h1 className="font-headline text-headline-lg text-light-on-surface">
+            <h1 className="font-headline text-headline-md md:text-headline-lg text-light-on-surface">
               {activeList ? activeList.name : 'No list selected'}
             </h1>
             <span className="inline-flex items-center shrink-0 px-gutter-md py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md tabular-nums">
               {openCount} open
             </span>
           </div>
-          <p className="font-body text-body-sm text-light-on-surface-variant mt-1">
+          <p className="not-md:hidden font-body text-body-sm text-light-on-surface-variant mt-1">
             Click a task to mark it done, or edit its text inline.
           </p>
         </div>
 
+        <button
+          className='md:hidden hover:cursor-pointer'
+          onClick={() => {setIsActiveListOptionOpen(prev => !prev)}}
+        >
+          <EllipsisVertical className='w-5 h-5' />
+        </button>
+
         {activeList && (
-          <div className="flex items-center gap-gutter-xs">
+          <div className={`flex ${!isActiveListOptionOpen ? "md:items-center md:gap-gutter-xs not-md:hidden" : "absolute top-0 right-0 bottom-0 flex-col mt-18 p-gutter-lg bg-light-surface-container h-fit shadow-xs shadow-light-on-primary-container rounded-2xl gap-gutter-md mr-gutter-lg"}`}>
             <button
               type="button"
               onClick={onOpenRenameModal}
-              className="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               <Pencil className="w-[18px] h-[18px]" aria-hidden="true" />
               <span>Rename</span>
@@ -83,7 +91,7 @@ export function TaskSheet({
       </div>
 
       {/* Quick-Add Task Form */}
-      <form onSubmit={handleSubmit} className="flex items-center gap-gutter-sm">
+      <form onSubmit={handleSubmit} className="flex items-center gap-gutter-sm px-gutter-lg md:px-0">
         <label htmlFor="new-task-input" className="sr-only">
           Add a new task
         </label>
@@ -129,7 +137,7 @@ export function TaskSheet({
 
       {/* Task Items List */}
       {tasks.length > 0 ? (
-        <ul className="flex flex-col gap-gutter-sm">
+        <ul className="flex flex-col gap-gutter-sm px-gutter-lg md:px-0">
           {tasks.map((task) => (
             <TaskItem
               key={task.id}
