@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, EllipsisVertical, Inbox, Navigation, Option, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, EllipsisVertical, Inbox, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { TaskItem } from './TaskItem';
 
 /**
@@ -46,34 +46,34 @@ export function TaskSheet({
   return (
     <main className="md:p-section flex flex-col gap-gutter-xl">
       {/* List Header */}
-      <div className="flex items-center md:items-start md:flex-wrap justify-between gap-gutter-md border-b border-light-outline-variant py-gutter-xl px-gutter-xl md:px-0 bg-light-surface-container-low md:bg-white">
-        <div>
-          <div className="flex items-center gap-gutter-sm">
-            <h1 className="font-headline text-headline-md md:text-headline-lg text-light-on-surface">
-              {activeList ? activeList.name : 'No list selected'}
-            </h1>
-            <span className="inline-flex items-center shrink-0 px-gutter-md py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md tabular-nums">
-              {openCount} open
-            </span>
+      <div className="flex items-center md:items-start md:flex-wrap justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant py-gutter-xl px-gutter-xl md:px-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+          <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <h1 className="font-headline text-headline-md md:text-headline-lg text-light-on-surface dark:text-dark-on-surface break-words">
+                {activeList ? activeList.name : 'No list selected'}
+              </h1>
+              <span className="inline-flex items-center shrink-0 px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md tabular-nums dark:bg-dark-secondary-container dark:text-dark-on-secondary-container">
+                {openCount} open
+              </span>
+            </div>
+            <p className="not-md:hidden font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Click a task to mark it done, or edit its text inline.
+            </p>
           </div>
-          <p className="not-md:hidden font-body text-body-sm text-light-on-surface-variant mt-1">
-            Click a task to mark it done, or edit its text inline.
-          </p>
-        </div>
 
         <button
-          className='md:hidden hover:cursor-pointer'
+          className='md:hidden hover:cursor-pointer text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high rounded-full p-1.5'
           onClick={() => {setIsActiveListOptionOpen(prev => !prev)}}
         >
           <EllipsisVertical className='w-5 h-5' />
         </button>
 
         {activeList && (
-          <div className={`flex ${!isActiveListOptionOpen ? "md:items-center md:gap-gutter-xs not-md:hidden" : "absolute top-0 right-0 bottom-0 flex-col mt-18 p-gutter-lg bg-light-surface-container h-fit shadow-xs shadow-light-on-primary-container rounded-2xl gap-gutter-md mr-gutter-lg"}`}>
+          <div className={`flex ${!isActiveListOptionOpen ? "md:items-center md:gap-gutter-xs not-md:hidden" : "absolute top-0 right-0 bottom-0 flex-col mt-18 p-gutter-lg bg-light-surface-container dark:bg-dark-surface-container h-fit shadow-xs shadow-light-on-primary-container rounded-2xl gap-gutter-md mr-gutter-lg"}`}>
             <button
               type="button"
               onClick={onOpenRenameModal}
-              className="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
             >
               <Pencil className="w-[18px] h-[18px]" aria-hidden="true" />
               <span>Rename</span>
@@ -81,7 +81,7 @@ export function TaskSheet({
             <button
               type="button"
               onClick={onOpenDeleteModal}
-              className="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full text-light-error hover:bg-light-error-container/50 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error"
+              className="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full text-light-error dark:text-dark-error hover:bg-light-error-container/50 dark:hover:bg-dark-error-container/50 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error dark:focus-visible:ring-dark-error"
             >
               <Trash2 className="w-[18px] h-[18px]" aria-hidden="true" />
               <span>Delete list</span>
@@ -102,12 +102,12 @@ export function TaskSheet({
           onChange={(e) => setNewTaskText(e.target.value)}
           disabled={!activeList}
           placeholder="Add a task to this list…"
-          className="flex-1 min-w-0 min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none disabled:opacity-50"
+          className="flex-1 min-w-0 min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-light-primary/20 dark:focus:ring-dark-primary/20 focus:outline-none disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!activeList}
-          className="inline-flex items-center justify-center gap-gutter-xs shrink-0 min-h-[44px] px-gutter-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-gutter-xs shrink-0 min-h-[44px] px-gutter-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-container dark:focus-visible:ring-dark-primary"
         >
           <Plus className="w-[18px] h-[18px]" aria-hidden="true" />
           <span>Add task</span>
@@ -118,10 +118,10 @@ export function TaskSheet({
       {toastMessage && (
         <div
           role="status"
-          className="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm rounded-md bg-light-secondary-container text-light-on-secondary-container border border-light-secondary/30"
+          className="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-secondary/30 dark:border-dark-secondary/30"
         >
           <div className="flex items-center gap-gutter-sm">
-            <CheckCircle2 className="w-[18px] h-[18px] text-light-secondary shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="w-[18px] h-[18px] text-light-secondary dark:text-dark-secondary shrink-0" aria-hidden="true" />
             <span className="font-body text-body-sm text-light-on-secondary-container">{toastMessage}</span>
           </div>
           <button
@@ -149,10 +149,10 @@ export function TaskSheet({
           ))}
         </ul>
       ) : (
-        <div className="my-auto py-section px-gutter-xl rounded-lg bg-light-surface-container-low border border-dashed border-light-outline-variant text-center flex flex-col items-center gap-gutter-sm">
-          <Inbox className="w-9 h-9 text-light-on-surface-variant" aria-hidden="true" />
-          <h3 className="font-title text-title-md text-light-on-surface">This list is empty</h3>
-          <p className="font-body text-body-md text-light-on-surface-variant max-w-prose">
+        <div className="my-auto py-section px-gutter-xl rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant text-center flex flex-col items-center gap-gutter-sm">
+          <Inbox className="w-9 h-9 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true" />
+          <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">This list is empty</h3>
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
             Add your first task above to get started.
           </p>
         </div>
@@ -160,11 +160,11 @@ export function TaskSheet({
 
       {/* All Tasks Completed Banner */}
       {allDone && (
-        <div className="py-gutter-lg px-gutter-xl rounded-lg bg-light-secondary-container/60 border border-light-secondary/30 flex items-center gap-gutter-md">
-          <CheckCircle2 className="w-7 h-7 text-light-secondary shrink-0" aria-hidden="true" />
+        <div className="py-gutter-lg px-gutter-xl rounded-lg bg-light-secondary-container/60 dark:bg-dark-secondary-container/60 border border-light-secondary/30 dark:border-dark-secondary/30 flex items-center gap-gutter-md">
+          <CheckCircle2 className="w-7 h-7 text-light-secondary dark:text-dark-secondary shrink-0" aria-hidden="true" />
           <div>
-            <h3 className="font-title text-title-md text-light-on-secondary-container">Everything is done</h3>
-            <p className="font-body text-body-sm text-light-on-secondary-container">
+            <h3 className="font-title text-title-md text-light-on-secondary-container dark:text-dark-on-secondary-container">Everything is done</h3>
+            <p className="font-body text-body-sm text-light-on-secondary-container dark:text-dark-on-secondary-container">
               All tasks in this list are complete. Reopen one anytime or add something new.
             </p>
           </div>

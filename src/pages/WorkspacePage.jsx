@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { DeleteListModal } from '../components/workspace/DeleteListModal';
 import { ListFormModal } from '../components/workspace/ListFormModal';
-import { ListsSidebar } from '../components/workspace/ListsSidebar';
-import { TaskSheet } from '../components/workspace/TaskSheet';
-import { WorkspaceHeader } from '../components/workspace/WorkspaceHeader';
 import DesktopWorkspace from '../components/workspace/DesktopWorkspace';
 import MobileWorkspace from '../components/workspace/MobileWorkspace';
+import { useAuth } from '../hooks/useAuth';
 
 const INITIAL_LISTS = [
   {
@@ -52,6 +50,8 @@ export function WorkspacePage() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const activeList = lists.find((list) => list.id === activeListId) ?? lists[0] ?? null;
+  const { user } = useAuth();
+  const userName = user.name || "Maya Lin";
 
   function updateActiveListTasks(updater) {
     if (!activeList) return;
@@ -114,7 +114,7 @@ export function WorkspacePage() {
     <div>
       <div className='hidden md:block'>
         <DesktopWorkspace
-          userName="Maya Lin"
+          userName={userName}
           lists={lists}
           activeListId={activeList?.id ?? null}
           onSelectList={setActiveListId}
@@ -133,7 +133,7 @@ export function WorkspacePage() {
 
       <div className='md:hidden'>
         <MobileWorkspace
-          userName="Maya Lin"
+          userName={userName}
           lists={lists}
           activeListId={activeList?.id ?? null}
           onSelectList={setActiveListId}

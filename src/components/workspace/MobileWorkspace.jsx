@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 // import { WorkspaceHeader } from './WorkspaceHeader'
-import { ListsSidebar } from './ListsSidebar'
 import { TaskSheet } from './TaskSheet'
 import MobileSideBar from './MobileSideBar'
+import { ThemeToggle } from '../ui/ThemeToggle'
 import { List, LogOut } from 'lucide-react'
 
 const MobileWorkspace = ({
@@ -39,7 +39,7 @@ const MobileWorkspace = ({
         />
       }
 
-      <div className="flex flex-col justify-between min-h-dvh bg-white">
+      <div className="flex flex-col justify-between min-h-dvh bg-light-surface dark:bg-dark-surface">
         <div>
           <TaskSheet
             activeList={activeList}
@@ -54,24 +54,28 @@ const MobileWorkspace = ({
           />
         </div>
 
-        <div className="flex items-center justify-between gap-gutter-md px-gutter-xl py-gutter-lg border-t border-light-outline-variant bg-light-surface-container-low">
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-xl py-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-gutter-xs shrink-0 min-h-10 px-gutter-xl rounded-full bg-light-surface-dim text-light-on-background font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-gutter-xs shrink-0 min-h-10 px-gutter-xl rounded-full bg-light-surface-dim dark:bg-dark-surface-dim text-light-on-background dark:text-dark-on-background font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:opacity-50"
             onClick={() => {setIsSidebarOpen(prev => !prev)}}
           >
             <List className="w-4 h-4" aria-hidden="true" />
             <span>Switch list ({lists.length})</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-          >
-            <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
+          <div className="flex items-center gap-gutter-sm">
+            <ThemeToggle compact />
+
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+            >
+              <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
       </div>
     </>
