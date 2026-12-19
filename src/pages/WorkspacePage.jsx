@@ -16,6 +16,8 @@ import {
 } from '../services/listService';
 import { signOutUser } from '../services/authService';
 
+const TOAST_DURATION_MS = 3000;
+
 export function WorkspacePage() {
   const { user } = useAuth();
 
@@ -23,7 +25,8 @@ export function WorkspacePage() {
   const [activeListId, setActiveListId] = useState(null);
   const [listError, setListError] = useState(null);
   const [loadedKey, setLoadedKey] = useState(null);
-  const [toastMessage, setToastMessage] = useState(null);
+  const [toast, setToast] = useState(null);
+  const toastMessage = toast?.message ?? null;
   const [listModal, setListModal] = useState({ isOpen: false, mode: 'create' });
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -64,6 +67,17 @@ export function WorkspacePage() {
     };
   }, [user?.id, reloadKey]);
 
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => setToast(null), TOAST_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  function showToast(message) {
+    setToast({ message });
+  }
+
   function updateListTasks(listId, updater) {
     setLists((prev) =>
       prev.map((list) =>
@@ -78,11 +92,11 @@ export function WorkspacePage() {
     try {
       const newTask = await addTask(user.id, activeList.id, text);
       updateListTasks(activeList.id, (tasks) => [newTask, ...tasks]);
-      setToastMessage('Task added.');
+      showToast('Task added.');
       return true;
     } catch (error) {
       console.error(error);
-      setToastMessage('Could not add the task.');
+      showToast('Could not add the task.');
       return false;
     }
   }
@@ -103,13 +117,13 @@ export function WorkspacePage() {
       updateListTasks(list.id, (tasks) =>
         tasks.map((item) => (item.id === taskId ? saved : item))
       );
-      setToastMessage(done ? 'Task marked done.' : 'Task reopened.');
+      showToast(done ? 'Task marked done.' : 'Task reopened.');
     } catch (error) {
       console.error(error);
       updateListTasks(list.id, (tasks) =>
         tasks.map((item) => (item.id === taskId ? task : item))
       );
-      setToastMessage('Could not update the task.');
+      showToast('Could not update the task.');
     }
   }
 
@@ -123,10 +137,10 @@ export function WorkspacePage() {
       updateListTasks(list.id, (tasks) =>
         tasks.map((item) => (item.id === taskId ? saved : item))
       );
-      setToastMessage('Task updated.');
+      showToast('Task updated.');
     } catch (error) {
       console.error(error);
-      setToastMessage('Could not update the task.');
+      showToast('Could not update the task.');
     }
   }
 
@@ -140,10 +154,10 @@ export function WorkspacePage() {
       updateListTasks(list.id, (tasks) =>
         tasks.filter((item) => item.id !== taskId)
       );
-      setToastMessage('Task deleted.');
+      showToast('Task deleted.');
     } catch (error) {
       console.error(error);
-      setToastMessage('Could not delete the task.');
+      showToast('Could not delete the task.');
     }
   }
 
@@ -158,18 +172,18 @@ export function WorkspacePage() {
             list.id === activeList.id ? { ...list, name: updated.name } : list
           )
         );
-        setToastMessage('List renamed.');
+        showToast('List renamed.');
       } else {
         const newList = await createList(user.id, name);
         setLists((prev) => [...prev, newList]);
         setActiveListId(newList.id);
-        setToastMessage('List created.');
+        showToast('List created.');
       }
 
       setListModal({ isOpen: false, mode: 'create' });
     } catch (error) {
       console.error(error);
-      setToastMessage('Could not save the list.');
+      showToast('Could not save the list.');
     }
   }
 
@@ -182,10 +196,10 @@ export function WorkspacePage() {
       setLists(remaining);
       setActiveListId(remaining[0]?.id ?? null);
       setIsDeleteModalOpen(false);
-      setToastMessage('List deleted.');
+      showToast('List deleted.');
     } catch (error) {
       console.error(error);
-      setToastMessage('Could not delete the list.');
+      showToast('Could not delete the list.');
     }
   }
 
@@ -227,7 +241,7 @@ export function WorkspacePage() {
           onOpenCreateModal={() => setListModal({ isOpen: true, mode: 'create' })}
           activeList={activeList}
           toastMessage={toastMessage}
-          onDismissToast={() => setToastMessage(null)}
+          onDismissToast={() => setToast(null)}
           onAddTask={handleAddTask}
           onToggleTask={handleToggleTask}
           onEditTask={handleEditTask}
@@ -247,7 +261,7 @@ export function WorkspacePage() {
           onOpenCreateModal={() => setListModal({ isOpen: true, mode: 'create' })}
           activeList={activeList}
           toastMessage={toastMessage}
-          onDismissToast={() => setToastMessage(null)}
+          onDismissToast={() => setToast(null)}
           onAddTask={handleAddTask}
           onToggleTask={handleToggleTask}
           onEditTask={handleEditTask}
