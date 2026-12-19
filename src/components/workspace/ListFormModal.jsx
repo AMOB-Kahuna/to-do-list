@@ -1,16 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
-/**
- * Modal dialog for creating a new task list or renaming an existing one.
- *
- * @param {object} props
- * @param {boolean} props.isOpen
- * @param {'create' | 'rename'} props.mode
- * @param {string} props.initialName
- * @param {() => void} props.onClose
- * @param {(name: string) => void} props.onSubmit
- */
+
 export function ListFormModal({ isOpen, mode, initialName, onClose, onSubmit }) {
   const dialogRef = useRef(null);
   const [name, setName] = useState(initialName);

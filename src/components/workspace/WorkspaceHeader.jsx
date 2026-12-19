@@ -1,14 +1,9 @@
 import { CheckSquare, LogOut } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { signOutUser } from '../../services/authService';
 
-/**
- * Top account bar displaying the Linen brand mark, active user badge, and sign-out action.
- *
- * @param {object} props
- * @param {string} props.userName - Display name of the signed-in user.
- * @param {() => void} [props.onSignOut] - Optional callback triggered when signing out.
- */
-export function WorkspaceHeader({ userName = 'Maya Lin', onSignOut }) {
+
+export function WorkspaceHeader({ userName = 'Maya Lin' }) {
   const initial = userName.trim().charAt(0).toUpperCase() || 'U';
 
   return (
@@ -32,7 +27,7 @@ export function WorkspaceHeader({ userName = 'Maya Lin', onSignOut }) {
 
         <button
           type="button"
-          onClick={onSignOut}
+          onClick={signOutUser}
           className="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container-high dark:hover:text-dark-on-surface dark:focus-visible:ring-dark-primary"
         >
           <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />

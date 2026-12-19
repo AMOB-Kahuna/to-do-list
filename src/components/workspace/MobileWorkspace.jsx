@@ -4,6 +4,7 @@ import { TaskSheet } from './TaskSheet'
 import MobileSideBar from './MobileSideBar'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { List, LogOut } from 'lucide-react'
+import { signOutUser } from '../../services/authService'
 
 const MobileWorkspace = ({
   userName,
@@ -20,7 +21,6 @@ const MobileWorkspace = ({
   onDeleteTask,
   onOpenRenameModal,
   onOpenDeleteModal,
-  onSignOut,
 }) => {
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -69,7 +69,7 @@ const MobileWorkspace = ({
 
             <button
               type="button"
-              onClick={onSignOut}
+              onClick={signOutUser}
               className="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
             >
               <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />

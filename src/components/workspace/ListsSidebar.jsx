@@ -1,14 +1,6 @@
 import { ListPlus, Plus } from 'lucide-react';
 
-/**
- * Left navigation rail displaying all task lists, open task counts, and list creation triggers.
- *
- * @param {object} props
- * @param {Array<{id: string, name: string, tasks: Array<{id: number, text: string, done: boolean}>}>} props.lists
- * @param {string | null} props.activeListId
- * @param {(id: string) => void} props.onSelectList
- * @param {() => void} props.onOpenCreateModal
- */
+
 export function ListsSidebar({ lists, activeListId, onSelectList, onOpenCreateModal, isSideBarOpen }) {
   return (
     <aside className={!isSideBarOpen ? "bg-light-surface-container-low dark:bg-dark-surface-container border-b md:border-b-0 md:border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full" : "h-screen"}>

@@ -1,18 +1,42 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import { mapAuthError } from '../utils/authErrors';
+import { supabase } from '../lib/supabase';
+import { signInWithEmail, signOutUser, signUpNewUser } from '../services/authService';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  console.log(user)
 
   useEffect(() => {
-    // TODO: replace with supabase.auth.getSession() once the Supabase client is wired.
-    const timer = setTimeout(() => setIsLoading(false), 0);
-    return () => clearTimeout(timer);
+    let active = true;
+
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) console.error(error);
+        setUser(data.session?.user ?? null);
+        setIsLoading(false);
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error(error);
+        setUser(null);
+        setIsLoading(false);
+      });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUp = useCallback(async (name, email, password) => {
@@ -26,11 +50,16 @@ export function AuthProvider({ children }) {
       return { ok: false, error: 'Password must be at least 8 characters.' };
     }
 
-    // TODO: replace with supabase.auth.signUp({ email, password, options: { data: { name } } }) once wired.
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    const userSignUp = await signUpNewUser(email, password, name);
+    if (!userSignUp.ok) return userSignUp;
 
-    setUser({ name: name.trim(), email: email.trim() });
-    return { ok: true, user: { name: name.trim(), email: email.trim() } };
+    if (!userSignUp.data.session) {
+      return { ok: false, error: 'Please confirm your email before continuing.' };
+    }
+
+    const user = userSignUp.data.user;
+    setUser(user);
+    return { ok: true, user };
   }, []);
 
   const signIn = useCallback(async (email, password) => {
@@ -41,16 +70,22 @@ export function AuthProvider({ children }) {
       return { ok: false, error: 'Enter your password.' };
     }
 
-    // TODO: replace with supabase.auth.signInWithPassword({ email, password }) once wired.
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    const userSignIn = await signInWithEmail(email, password);
+    if (!userSignIn.ok) return userSignIn;
 
-    setUser({ email: email.trim() });
-    return { ok: true, user: { email: email.trim() } };
+    if (!userSignIn.data.session) {
+      return { ok: false, error: 'Unable to sign in. Please try again.' };
+    }
+
+    const user = userSignIn.data.user;
+    setUser(user);
+    return { ok: true, user };
   }, []);
 
-  const signOut = useCallback(() => {
-    // TODO: replace with supabase.auth.signOut() once wired.
-    setUser(null);
+  const signOut = useCallback( async () => {
+    const userSignOut = await signOutUser();
+    if (userSignOut.ok) setUser(null);
+    return userSignOut;
   }, []);
 
   const value = useMemo(

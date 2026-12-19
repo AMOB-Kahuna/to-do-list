@@ -1,113 +1,219 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DeleteListModal } from '../components/workspace/DeleteListModal';
 import { ListFormModal } from '../components/workspace/ListFormModal';
 import DesktopWorkspace from '../components/workspace/DesktopWorkspace';
 import MobileWorkspace from '../components/workspace/MobileWorkspace';
 import { useAuth } from '../hooks/useAuth';
+import {
+  addTask,
+  createList,
+  deleteList,
+  deleteTask,
+  fetchLists,
+  renameList,
+  toggleTask,
+  updateTask,
+} from '../services/listService';
+import { signOutUser } from '../services/authService';
 
-const INITIAL_LISTS = [
-  {
-    id: 'move',
-    name: 'Apartment Move',
-    tasks: [
-      { id: 1, text: 'Confirm elevator booking with building manager', done: false },
-      { id: 2, text: 'Label kitchen and fragile boxes', done: false },
-      { id: 3, text: 'Transfer internet service to new address', done: false },
-      { id: 4, text: 'Pick up packing tape and bubble wrap', done: true },
-    ],
-  },
-  {
-    id: 'morning',
-    name: 'Morning Routine',
-    tasks: [
-      { id: 5, text: 'Water balcony herbs', done: true },
-      { id: 6, text: 'Review calendar for the day', done: true },
-    ],
-  },
-  {
-    id: 'reading',
-    name: 'Weekend Reading',
-    tasks: [
-      { id: 7, text: 'Finish chapter 4 of The Design of Everyday Things', done: false },
-      { id: 8, text: 'Reserve library copy of Designing Data-Intensive Apps', done: false },
-    ],
-  },
-  {
-    id: 'studio',
-    name: 'Studio Supplies',
-    tasks: [],
-  },
-];
-
-/**
- * Desktop workspace page for managing task lists and tasks using the Linen design system.
- */
 export function WorkspacePage() {
-  const [lists, setLists] = useState(INITIAL_LISTS);
-  const [activeListId, setActiveListId] = useState('move');
+  const { user } = useAuth();
+
+  const [lists, setLists] = useState([]);
+  const [activeListId, setActiveListId] = useState(null);
+  const [listError, setListError] = useState(null);
+  const [loadedKey, setLoadedKey] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [listModal, setListModal] = useState({ isOpen: false, mode: 'create' });
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const activeList = lists.find((list) => list.id === activeListId) ?? lists[0] ?? null;
-  const { user } = useAuth();
-  const userName = user.name || "Maya Lin";
+  const activeList = lists.find((list) => list.id === activeListId) ?? null;
+  const userName =
+    user?.user_metadata?.username || user?.email?.split('@')[0] || 'Guest';
+  const dataKey = user?.id ? `${user.id}:${reloadKey}` : null;
+  const isLoadingLists = Boolean(dataKey) && loadedKey !== dataKey;
 
-  function updateActiveListTasks(updater) {
-    if (!activeList) return;
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const key = `${user.id}:${reloadKey}`;
+    let active = true;
+
+    fetchLists(user.id)
+      .then((nextLists) => {
+        if (!active) return;
+        setLists(nextLists);
+        setActiveListId((current) =>
+          current && nextLists.some((list) => list.id === current)
+            ? current
+            : nextLists[0]?.id ?? null
+        );
+        setListError(null);
+        setLoadedKey(key);
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error(error);
+        setListError('Could not load your lists.');
+        setLoadedKey(key);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, reloadKey]);
+
+  function updateListTasks(listId, updater) {
     setLists((prev) =>
       prev.map((list) =>
-        list.id === activeList.id ? { ...list, tasks: updater(list.tasks) } : list
+        list.id === listId ? { ...list, tasks: updater(list.tasks) } : list
       )
     );
   }
 
-  function handleAddTask(text) {
-    updateActiveListTasks((tasks) => [{ id: Date.now(), text, done: false }, ...tasks]);
-    setToastMessage('Task added.');
-  }
+  async function handleAddTask(text) {
+    if (!activeList || !user?.id) return false;
 
-  function handleToggleTask(taskId, done) {
-    updateActiveListTasks((tasks) =>
-      tasks.map((task) => (task.id === taskId ? { ...task, done } : task))
-    );
-    setToastMessage(done ? 'Task marked done.' : 'Task reopened.');
-  }
-
-  function handleEditTask(taskId, nextText) {
-    updateActiveListTasks((tasks) =>
-      tasks.map((task) => (task.id === taskId ? { ...task, text: nextText } : task))
-    );
-    setToastMessage('Task updated.');
-  }
-
-  function handleDeleteTask(taskId) {
-    updateActiveListTasks((tasks) => tasks.filter((task) => task.id !== taskId));
-    setToastMessage('Task deleted.');
-  }
-
-  function handleListModalSubmit(name) {
-    if (listModal.mode === 'rename' && activeList) {
-      setLists((prev) =>
-        prev.map((list) => (list.id === activeList.id ? { ...list, name } : list))
-      );
-      setToastMessage('List renamed.');
-    } else {
-      const id = `list-${Date.now()}`;
-      setLists((prev) => [...prev, { id, name, tasks: [] }]);
-      setActiveListId(id);
-      setToastMessage('List created.');
+    try {
+      const newTask = await addTask(user.id, activeList.id, text);
+      updateListTasks(activeList.id, (tasks) => [newTask, ...tasks]);
+      setToastMessage('Task added.');
+      return true;
+    } catch (error) {
+      console.error(error);
+      setToastMessage('Could not add the task.');
+      return false;
     }
-    setListModal({ isOpen: false, mode: 'create' });
   }
 
-  function handleConfirmDeleteList() {
-    if (!activeList) return;
-    const remaining = lists.filter((list) => list.id !== activeList.id);
-    setLists(remaining);
-    setActiveListId(remaining[0]?.id ?? null);
-    setIsDeleteModalOpen(false);
-    setToastMessage('List deleted.');
+  async function handleToggleTask(taskId, done) {
+    const list = activeList;
+    if (!list || !user?.id) return;
+
+    const task = list.tasks.find((item) => item.id === taskId);
+    if (!task) return;
+
+    updateListTasks(list.id, (tasks) =>
+      tasks.map((item) => (item.id === taskId ? { ...item, done } : item))
+    );
+
+    try {
+      const saved = await toggleTask(taskId, done);
+      updateListTasks(list.id, (tasks) =>
+        tasks.map((item) => (item.id === taskId ? saved : item))
+      );
+      setToastMessage(done ? 'Task marked done.' : 'Task reopened.');
+    } catch (error) {
+      console.error(error);
+      updateListTasks(list.id, (tasks) =>
+        tasks.map((item) => (item.id === taskId ? task : item))
+      );
+      setToastMessage('Could not update the task.');
+    }
+  }
+
+  async function handleEditTask(taskId, nextText) {
+    const list = activeList;
+    if (!list || !user?.id) return;
+    if (!list.tasks.some((item) => item.id === taskId)) return;
+
+    try {
+      const saved = await updateTask(taskId, nextText);
+      updateListTasks(list.id, (tasks) =>
+        tasks.map((item) => (item.id === taskId ? saved : item))
+      );
+      setToastMessage('Task updated.');
+    } catch (error) {
+      console.error(error);
+      setToastMessage('Could not update the task.');
+    }
+  }
+
+  async function handleDeleteTask(taskId) {
+    const list = activeList;
+    if (!list || !user?.id) return;
+    if (!list.tasks.some((item) => item.id === taskId)) return;
+
+    try {
+      await deleteTask(taskId);
+      updateListTasks(list.id, (tasks) =>
+        tasks.filter((item) => item.id !== taskId)
+      );
+      setToastMessage('Task deleted.');
+    } catch (error) {
+      console.error(error);
+      setToastMessage('Could not delete the task.');
+    }
+  }
+
+  async function handleListModalSubmit(name) {
+    if (!user?.id) return;
+
+    try {
+      if (listModal.mode === 'rename' && activeList) {
+        const updated = await renameList(activeList.id, name);
+        setLists((prev) =>
+          prev.map((list) =>
+            list.id === activeList.id ? { ...list, name: updated.name } : list
+          )
+        );
+        setToastMessage('List renamed.');
+      } else {
+        const newList = await createList(user.id, name);
+        setLists((prev) => [...prev, newList]);
+        setActiveListId(newList.id);
+        setToastMessage('List created.');
+      }
+
+      setListModal({ isOpen: false, mode: 'create' });
+    } catch (error) {
+      console.error(error);
+      setToastMessage('Could not save the list.');
+    }
+  }
+
+  async function handleConfirmDeleteList() {
+    if (!activeList || !user?.id) return;
+
+    try {
+      await deleteList(activeList.id);
+      const remaining = lists.filter((list) => list.id !== activeList.id);
+      setLists(remaining);
+      setActiveListId(remaining[0]?.id ?? null);
+      setIsDeleteModalOpen(false);
+      setToastMessage('List deleted.');
+    } catch (error) {
+      console.error(error);
+      setToastMessage('Could not delete the list.');
+    }
+  }
+
+  if (isLoadingLists) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-light-surface px-gutter-lg dark:bg-dark-surface">
+        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Loading your lists…
+        </p>
+      </div>
+    );
+  }
+
+  if (listError) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-gutter-md bg-light-surface px-gutter-lg dark:bg-dark-surface">
+        <p className="font-body text-body-md text-light-error dark:text-dark-error">
+          {listError}
+        </p>
+        <button
+          type="button"
+          onClick={() => setReloadKey((key) => key + 1)}
+          className="inline-flex items-center justify-center min-h-[44px] px-gutter-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-container"
+        >
+          Try again
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -128,6 +234,7 @@ export function WorkspacePage() {
           onDeleteTask={handleDeleteTask}
           onOpenRenameModal={() => setListModal({ isOpen: true, mode: 'rename' })}
           onOpenDeleteModal={() => setIsDeleteModalOpen(true)}
+          onSignOut={signOutUser}
         />
       </div>
 
@@ -147,6 +254,7 @@ export function WorkspacePage() {
           onDeleteTask={handleDeleteTask}
           onOpenRenameModal={() => setListModal({ isOpen: true, mode: 'rename' })}
           onOpenDeleteModal={() => setIsDeleteModalOpen(true)}
+          onSignOut={signOutUser}
         />
       </div>
 

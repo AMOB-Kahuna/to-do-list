@@ -1,7 +1,8 @@
 import { CheckSquare, LogOut, X } from 'lucide-react';
 import { ListsSidebar } from './ListsSidebar';
+import { signOutUser } from '../../services/authService';
 
-const MobileSideBar = ({ userName, onSignOut, lists, activeListId, onSelectList, onOpenCreateModal, setIsSidebarOpen}) => {
+const MobileSideBar = ({ userName, lists, activeListId, onSelectList, onOpenCreateModal, setIsSidebarOpen}) => {
   const initial = userName.trim().charAt(0).toUpperCase() || 'U';
 
   return (
@@ -42,7 +43,7 @@ const MobileSideBar = ({ userName, onSignOut, lists, activeListId, onSelectList,
 
           <button
             type="button"
-            onClick={onSignOut}
+            onClick={signOutUser}
             className="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
           >
             <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />

@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { CheckCircle2, EllipsisVertical, Inbox, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, EllipsisVertical, Inbox, Pencil, Plus, Share2, Trash2, Users, X } from 'lucide-react';
 import { TaskItem } from './TaskItem';
+import { ShareListModal } from './ShareListModal';
 
 /**
  * Main task sheet displaying the active list header, quick-add form, feedback toast,
  * task list, and empty / all-done states.
  *
  * @param {object} props
- * @param {{id: string, name: string, tasks: Array<{id: number, text: string, done: boolean}>} | null} props.activeList
+ * @param {{id: string, name: string, isOwner: boolean, tasks: Array<{id: string, text: string, done: boolean}>} | null} props.activeList
  * @param {string | null} props.toastMessage
  * @param {() => void} props.onDismissToast
- * @param {(text: string) => void} props.onAddTask
- * @param {(taskId: number, done: boolean) => void} props.onToggleTask
- * @param {(taskId: number, nextText: string) => void} props.onEditTask
- * @param {(taskId: number) => void} props.onDeleteTask
+ * @param {(text: string) => Promise<boolean>} props.onAddTask
+ * @param {(taskId: string, done: boolean) => void} props.onToggleTask
+ * @param {(taskId: string, nextText: string) => void} props.onEditTask
+ * @param {(taskId: string) => void} props.onDeleteTask
  * @param {() => void} props.onOpenRenameModal
  * @param {() => void} props.onOpenDeleteModal
  */
@@ -30,21 +31,23 @@ export function TaskSheet({
 }) {
   const [newTaskText, setNewTaskText] = useState('');
   const [isActiveListOptionOpen, setIsActiveListOptionOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   const tasks = activeList ? activeList.tasks : [];
   const openCount = tasks.filter((task) => !task.done).length;
   const allDone = tasks.length > 0 && openCount === 0;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const trimmed = newTaskText.trim();
     if (!trimmed || !activeList) return;
-    onAddTask(trimmed);
-    setNewTaskText('');
+    const succeeded = await onAddTask(trimmed);
+    if (succeeded) setNewTaskText('');
   }
 
   return (
-    <main className="md:p-section flex flex-col gap-gutter-xl">
+    <>
+      <main className="md:p-section flex flex-col gap-gutter-xl">
       {/* List Header */}
       <div className="flex items-center md:items-start md:flex-wrap justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant py-gutter-xl px-gutter-xl md:px-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
           <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
@@ -55,20 +58,28 @@ export function TaskSheet({
               <span className="inline-flex items-center shrink-0 px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md tabular-nums dark:bg-dark-secondary-container dark:text-dark-on-secondary-container">
                 {openCount} open
               </span>
+              {activeList && !activeList.isOwner && (
+                <span className="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm">
+                  <Users className="w-4 h-4" aria-hidden="true" />
+                  Shared
+                </span>
+              )}
             </div>
             <p className="not-md:hidden font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Click a task to mark it done, or edit its text inline.
             </p>
           </div>
 
-        <button
-          className='md:hidden hover:cursor-pointer text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high rounded-full p-1.5'
-          onClick={() => {setIsActiveListOptionOpen(prev => !prev)}}
-        >
-          <EllipsisVertical className='w-5 h-5' />
-        </button>
+        {activeList?.isOwner && (
+          <button
+            className='md:hidden hover:cursor-pointer text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high rounded-full p-1.5'
+            onClick={() => {setIsActiveListOptionOpen(prev => !prev)}}
+          >
+            <EllipsisVertical className='w-5 h-5' />
+          </button>
+        )}
 
-        {activeList && (
+        {activeList?.isOwner && (
           <div className={`flex ${!isActiveListOptionOpen ? "md:items-center md:gap-gutter-xs not-md:hidden" : "absolute top-0 right-0 bottom-0 flex-col mt-18 p-gutter-lg bg-light-surface-container dark:bg-dark-surface-container h-fit shadow-xs shadow-light-on-primary-container rounded-2xl gap-gutter-md mr-gutter-lg"}`}>
             <button
               type="button"
@@ -77,6 +88,14 @@ export function TaskSheet({
             >
               <Pencil className="w-[18px] h-[18px]" aria-hidden="true" />
               <span>Rename</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsShareModalOpen(true)}
+              className="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+            >
+              <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
+              <span>Share</span>
             </button>
             <button
               type="button"
@@ -171,5 +190,12 @@ export function TaskSheet({
         </div>
       )}
     </main>
+    {isShareModalOpen && activeList && (
+      <ShareListModal
+        listId={activeList.id}
+        onClose={() => setIsShareModalOpen(false)}
+      />
+    )}
+  </>
   );
 }

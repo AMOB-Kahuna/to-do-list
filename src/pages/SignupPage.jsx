@@ -90,7 +90,7 @@ export function SignupPage() {
               <div className="flex items-start gap-gutter-sm">
                 <LockKeyhole className="w-4 h-4 text-light-error dark:text-dark-error shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="font-body text-body-sm text-light-on-error-container dark:text-dark-on-error-container">
-                  An account with this email already exists.
+                  {existsError}
                 </span>
               </div>
               <button
