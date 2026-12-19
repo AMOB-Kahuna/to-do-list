@@ -174,7 +174,7 @@ export function WorkspacePage() {
         );
         showToast('List renamed.');
       } else {
-        const newList = await createList(user.id, name);
+        const newList = await createList(name);
         setLists((prev) => [...prev, newList]);
         setActiveListId(newList.id);
         showToast('List created.');

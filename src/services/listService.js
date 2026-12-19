@@ -49,16 +49,21 @@ export async function fetchLists(userId) {
     .map((list) => normalizeList(list, userId));
 }
 
-export async function createList(userId, name) {
+export async function createList(name) {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+
+  if (sessionError) throw sessionError;
+  if (!session) throw new Error("You must be signed in to create a list.");
+
   const { data, error } = await supabase
     .from("lists")
-    .insert({ user_id: userId, name: name.trim() })
-    .select("id, name, created_at")
+    .insert({ name: name.trim() })
+    .select("id, name, user_id, created_at")
     .single();
 
   if (error) throw error;
 
-  return { id: data.id, name: data.name, user_id: userId, isOwner: true, tasks: [] };
+  return { id: data.id, name: data.name, user_id: data.user_id, isOwner: true, tasks: [] };
 }
 
 export async function renameList(listId, name) {
