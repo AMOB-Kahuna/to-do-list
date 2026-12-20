@@ -127,6 +127,10 @@ The complete schema is in `supabase/migrations/001_initial_schema.sql` (a single
 - The "Keep me signed in" checkbox is not wired to Supabase session persistence (the client persists sessions by default).
 - The app does not seed sample lists; new users create their own.
 
+## Test Account
+- Email: amobkahuna8344@gmail.com
+- Password: N3_n2NpIv+"(sM9"v<e?
+
 ## License
 
 See `LICENSE`.
