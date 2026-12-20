@@ -38,6 +38,25 @@ export async function signInWithEmail(email, password) {
   }
 }
 
+export async function signInWithGoogle() {
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/`,
+      },
+    });
+
+    if (error) {
+      return { ok: false, error: mapAuthError(error) };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: mapAuthError(err) };
+  }
+}
+
 export async function signOutUser() {
   try {
     const { error } = await supabase.auth.signOut();

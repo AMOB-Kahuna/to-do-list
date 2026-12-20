@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import { mapAuthError } from '../utils/authErrors';
 import { supabase } from '../lib/supabase';
-import { signInWithEmail, signOutUser, signUpNewUser } from '../services/authService';
+import { signInWithEmail, signInWithGoogle as signInWithGoogleRequest, signOutUser, signUpNewUser } from '../services/authService';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -82,6 +82,10 @@ export function AuthProvider({ children }) {
     return { ok: true, user };
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    return signInWithGoogleRequest();
+  }, []);
+
   const signOut = useCallback( async () => {
     const userSignOut = await signOutUser();
     if (userSignOut.ok) setUser(null);
@@ -94,10 +98,11 @@ export function AuthProvider({ children }) {
       isLoading,
       signIn,
       signUp,
+      signInWithGoogle,
       signOut,
       mapAuthError,
     }),
-    [user, isLoading, signIn, signUp, signOut]
+    [user, isLoading, signIn, signUp, signInWithGoogle, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -9,10 +9,10 @@ const FIELD_ERROR =
   'border-light-error dark:border-dark-error focus:border-light-error dark:focus:border-dark-error focus:ring-light-error/20 dark:focus:ring-dark-error/20';
 
 const OAUTH_BUTTON =
-  'inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+  'inline-flex items-center justify-center gap-gutter-lg min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
 
 export function SigninPage() {
-  const { signIn, mapAuthError } = useAuth();
+  const { signIn, signInWithGoogle, mapAuthError } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +22,7 @@ export function SigninPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   function validate() {
     const next = { email: '', password: '' };
@@ -50,6 +51,18 @@ export function SigninPage() {
 
     setSuccessMessage('Signed in. Opening your workspace…');
     navigate('/', { replace: true });
+  }
+
+  async function handleGoogleSignIn() {
+    setErrorMessage('');
+    setIsGoogleSubmitting(true);
+
+    const result = await signInWithGoogle();
+    setIsGoogleSubmitting(false);
+
+    if (!result.ok) {
+      setErrorMessage(result.error ?? mapAuthError({}));
+    }
   }
 
   return (
@@ -238,14 +251,19 @@ export function SigninPage() {
             <div className="h-px flex-1 bg-light-outline-variant dark:bg-dark-outline-variant" />
           </div>
 
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" className={OAUTH_BUTTON}>
-              <Globe className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>Google</span>
-            </button>
-            <button type="button" className={OAUTH_BUTTON}>
-              <SquareTerminal className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>GitHub</span>
+          <div className="grid">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isSubmitting || isGoogleSubmitting}
+              className={`${OAUTH_BUTTON} disabled:cursor-not-allowed disabled:opacity-60`}
+            >
+              {isGoogleSubmitting ? (
+                <Loader2 className="w-[18px] h-[18px] animate-spin" aria-hidden="true" />
+              ) : (
+                <Globe className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
+              <span>{isGoogleSubmitting ? 'Redirecting…' : 'Google'}</span>
             </button>
           </div>
 
